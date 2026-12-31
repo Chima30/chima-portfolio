@@ -141,22 +141,16 @@ em{font:italic 400 1em var(--serif);color:var(--soft)}
 .gnf-link:hover::after,.gnf-link:focus-visible::after{transform:scaleX(1)}
 .gnf-arr{display:inline-block;font-size:.82em;opacity:.75}
 
-/* giant cropped CHIMA + overlapping magnetic pill */
-.gnf-stage{position:relative;padding-top:2.4rem;overflow:hidden;user-select:none}
-.gnf-pill-wrap{position:absolute;left:50%;top:1.15rem;transform:translateX(-50%);z-index:4}
+/* animated CHIMA lamp logo centrepiece + overlapping magnetic pill */
+.gnf-stage{position:relative;padding-top:1.75rem;user-select:none}
+.gnf-pill-wrap{position:absolute;left:50%;top:.55rem;transform:translateX(-50%);z-index:4}
 .gnf-pill{display:inline-flex;align-items:center;gap:.55rem;padding:.72rem 1.55rem;border-radius:99px;background:var(--acc);color:var(--bg);font:500 .95rem/1 var(--sans);text-decoration:none;white-space:nowrap;box-shadow:0 12px 32px -12px rgba(0,0,0,.55);transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .2s ease;will-change:transform}
 .gnf-pill:hover{color:var(--bg);opacity:.93}
 
-.gnf-word{display:flex;justify-content:space-between;align-items:flex-end;width:100%;line-height:.82;margin-bottom:-0.14em;padding-top:.12em}
-.gnf-letter{display:inline-block;font:700 clamp(4.8rem,20.5vw,16.5rem)/.82 var(--sans);letter-spacing:-.045em;color:var(--fg);transform-origin:center bottom;cursor:default;will-change:transform,color,opacity;transition:transform .5s cubic-bezier(.34,1.56,.64,1),color .25s ease,opacity .55s ease}
-.js .gnf-letter{opacity:0;transform:translateY(38%)}
-.js .gnf-stage.in .gnf-letter{opacity:1;transform:translateY(0);transition-delay:calc(var(--i,0) * 70ms)}
-.js .gnf-stage.in .gnf-letter:hover{transition-delay:0ms;transform:translateY(-9%) scaleY(1.09);color:var(--acc)}
-
-@media(hover:none){
-  .js .gnf-stage.in .gnf-letter{animation:gnfWave 2.6s ease calc(var(--i,0) * 160ms + 320ms) 1 both}
-  @keyframes gnfWave{0%,100%{color:var(--fg)}45%{color:var(--acc)}}
-}
+.gnf-lamp-band{position:relative;width:100%;overflow:hidden;background:#020403;border-radius:16px}
+:root:not([data-theme="light"]) .gnf-lamp-band{background:transparent;border-radius:0}
+:root[data-theme="light"] .gnf-lamp-band{border:1px solid var(--line);box-shadow:0 24px 60px -36px rgba(0,0,0,.35)}
+.gnf-lamp-media{display:block;width:100%;height:auto;aspect-ratio:1280/420;object-fit:cover;object-position:center;pointer-events:none}
 
 .gnf-bar{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.25rem 0 2rem;border-top:1px solid var(--line);font-size:.86rem;color:var(--dim)}
 .gnf-bar small{font-size:inherit}
@@ -224,10 +218,10 @@ input,textarea,select{background:var(--field);color:var(--fg);border:1px solid v
   .gnf-btt{width:2.85rem;height:2.85rem}
   .gnf-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.25rem;padding:2rem 0 1.8rem}
   .gnf-col:last-child{grid-column:1/-1}
-  .gnf-stage{padding-top:3.1rem}
-  .gnf-pill-wrap{top:.55rem}
+  .gnf-stage{padding-top:2.1rem}
+  .gnf-pill-wrap{top:.4rem}
   .gnf-pill{padding:.62rem 1.3rem;font-size:.88rem}
-  .gnf-letter{font-size:clamp(3.6rem,21vw,8rem)}
+  .gnf-lamp-media{aspect-ratio:16/6}
   .gnf-bar{padding:1rem 0 1.6rem}
 }
 @media(prefers-reduced-motion:reduce){

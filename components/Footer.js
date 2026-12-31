@@ -15,8 +15,6 @@ const SHIPPED_LINKS = [
   ['XENON player', '/built#cinema'],
 ];
 
-const LETTERS = ['C', 'H', 'I', 'M', 'A'];
-
 function formatAbujaTime() {
   try {
     const t = new Intl.DateTimeFormat('en-US', {
@@ -33,9 +31,11 @@ function formatAbujaTime() {
 
 export default function Footer({ s, nav, x }) {
   const [time, setTime] = useState('');
-  const [inView, setInView] = useState(false);
-  const wordRef = useRef(null);
+  const [reduced, setReduced] = useState(false);
+  const stageRef = useRef(null);
+  const videoRef = useRef(null);
   const pillRef = useRef(null);
+  const playedOnceRef = useRef(false);
 
   // Live Abuja, Nigeria (WAT) clock, updating every minute
   useEffect(() => {
@@ -44,38 +44,45 @@ export default function Footer({ s, nav, x }) {
     return () => clearInterval(id);
   }, []);
 
-  // Scroll-into-view trigger for staggered giant CHIMA letters (and touch wave)
+  // Track prefers-reduced-motion
   useEffect(() => {
-    const el = wordRef.current;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReduced(mq.matches);
+    const onChange = (e) => setReduced(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
+  // Play the animated lamp logo once when the footer scrolls into view, then hold final frame
+  useEffect(() => {
+    if (reduced) return;
+    const el = stageRef.current;
     if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setInView(true);
-      return;
-    }
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setInView(true);
+        if (entries.some((e) => e.isIntersecting) && !playedOnceRef.current) {
+          playedOnceRef.current = true;
+          const v = videoRef.current;
+          if (v) {
+            v.currentTime = 0;
+            v.play().catch(() => {});
+          }
           io.disconnect();
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.25 }
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [reduced]);
 
   // Magnetic "Get in touch" pill on desktop (pointer fine, not reduced motion)
   useEffect(() => {
-    const wrap = wordRef.current;
+    const wrap = stageRef.current;
     const pill = pillRef.current;
-    if (!wrap || !pill) return;
-    if (
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      window.matchMedia('(hover: none)').matches
-    ) {
-      return;
-    }
+    if (!wrap || !pill || reduced) return;
+    if (window.matchMedia('(hover: none)').matches) return;
+
     let raf = 0;
     let tx = 0;
     let ty = 0;
@@ -114,10 +121,19 @@ export default function Footer({ s, nav, x }) {
       cancelAnimationFrame(raf);
       pill.style.transform = '';
     };
-  }, []);
+  }, [reduced]);
+
+  const replayLamp = () => {
+    if (reduced) return;
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.ended || v.paused) {
+      v.currentTime = 0;
+      v.play().catch(() => {});
+    }
+  };
 
   const scrollTop = () => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   };
 
@@ -180,24 +196,33 @@ export default function Footer({ s, nav, x }) {
         </div>
       </nav>
 
-      {/* 3. Giant cropped CHIMA + overlapping magnetic "Get in touch" pill */}
-      <div className={`gnf-stage ${inView ? 'in' : ''}`} ref={wordRef}>
+      {/* 3. Animated CHIMA lamp logo centrepiece + overlapping magnetic "Get in touch" pill */}
+      <div className="gnf-stage gnf-lamp-stage" ref={stageRef} onMouseEnter={replayLamp}>
         <div className="gnf-pill-wrap">
           <Link href="/contact" className="gnf-pill" ref={pillRef}>
             Get in touch <span aria-hidden="true">→</span>
           </Link>
         </div>
 
-        <div className="gnf-word" aria-label="CHIMA">
-          {LETTERS.map((ch, idx) => (
-            <span
-              key={`${ch}-${idx}`}
-              className="gnf-letter"
-              style={{ '--i': idx }}
-            >
-              {ch}
-            </span>
-          ))}
+        <div className="gnf-lamp-band" aria-label="CHIMA">
+          {reduced ? (
+            <img
+              src="/brand/chima-lamp-logo-still.jpg"
+              alt="CHIMA"
+              className="gnf-lamp-media"
+            />
+          ) : (
+            <video
+              ref={videoRef}
+              src="/brand/chima-lamp-logo.mp4"
+              poster="/brand/chima-lamp-logo-still.jpg"
+              muted
+              playsInline
+              preload="metadata"
+              aria-label="CHIMA"
+              className="gnf-lamp-media"
+            />
+          )}
         </div>
       </div>
 
