@@ -148,7 +148,7 @@ em{font:italic 400 1em var(--serif);color:var(--soft)}
 .gnf-pill:hover{color:var(--bg);opacity:.93}
 
 .gnf-lamp-band{position:relative;width:100%;overflow:hidden;background:#020403;border-radius:16px}
-:root:not([data-theme="light"]) .gnf-lamp-band{background:transparent;border-radius:0}
+:root:not([data-theme="light"]) .gnf-lamp-band{background:transparent;border-radius:0;-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 10%,#000 90%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 14%,#000 88%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0%,#000 10%,#000 90%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 14%,#000 88%,transparent 100%);mask-composite:intersect}
 :root[data-theme="light"] .gnf-lamp-band{border:1px solid var(--line);box-shadow:0 24px 60px -36px rgba(0,0,0,.35)}
 .gnf-lamp-media{display:block;width:100%;height:auto;aspect-ratio:1280/420;object-fit:cover;object-position:center;pointer-events:none}
 

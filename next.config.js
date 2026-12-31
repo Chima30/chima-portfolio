@@ -6,4 +6,14 @@ module.exports = {
     // Artwork files never change in place (each upload gets a new name), so resized copies can be cached for a month.
     minimumCacheTTL: 2678400,
   },
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'chima-portfolio-two.vercel.app' }],
+        destination: 'https://chima-studio.vercel.app/:path*',
+        permanent: true,
+      },
+    ];
+  },
 };

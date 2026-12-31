@@ -90,6 +90,26 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
 
   useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
+  // Keyboard navigation when a detail panel is open: Esc closes, Left/Right steps entries
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e) => {
+      if (e.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
+      if (e.key === 'Escape') {
+        setSelectedKey(null);
+        syncUrl(filter, null);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepEntry(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepEntry(1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   const syncUrl = (nextFilter, nextEntryKey) => {
     try {
       const params = new URLSearchParams();
