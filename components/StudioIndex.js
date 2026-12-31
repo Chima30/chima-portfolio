@@ -51,7 +51,6 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
   const counts = {
     All: `${list.length} built works`,
     Live: `${list.filter((e) => e.categories.includes('Live')).length} live`,
-    Submitted: `${list.filter((e) => e.categories.includes('Submitted')).length} submitted`,
     Building: `${list.filter((e) => e.categories.includes('Building')).length} building`,
     Client: `${list.filter((e) => e.categories.includes('Client')).length} client`,
   };
