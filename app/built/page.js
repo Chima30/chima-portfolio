@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import CinemaShowcase from '@/components/CinemaShowcase';
 import StudioIndex from '@/components/StudioIndex';
 import { published, imgUrl } from '@/lib/supabase';
 import { DEFAULT_ENTRIES, rowToEntry } from '@/lib/dev-entries';
@@ -39,24 +38,6 @@ export default async function Built({ searchParams }) {
       </header>
 
       <StudioIndex entries={entries} initialFilter={initialFilter} initialEntry={initialEntry} />
-
-      <div className="cinema si-cinema" id="cinema" role="region" aria-labelledby="cinema-h" data-reveal>
-        <p className="meta">Entry: XENON · Video player skin · Video.js v10</p>
-        <h2 id="cinema-h">Entry: <em>XENON</em></h2>
-        <p className="cinema-p">
-          I built XENON because I wanted video players to do more than play and pause. It lets you explore scenes, find your way back and save the moments you want to revisit. This is the player itself, running here on my portfolio.
-        </p>
-        <CinemaShowcase />
-        <p className="meta cinema-credit">
-          <i>Sintel</i> (2010) by the Blender Foundation,{' '}
-          <a href="https://durian.blender.org/" target="_blank" rel="noopener noreferrer">durian.blender.org</a>, licensed{' '}
-          <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>. Streamed from Mux.
-        </p>
-        <p className="links">
-          <a href="https://xenon-ruddy.vercel.app" target="_blank" rel="noopener noreferrer">Full XENON demo ↗</a>
-          <a href="https://github.com/Chima30/Xenon" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a>
-        </p>
-      </div>
 
       <p className="si-close" data-reveal>
         Want something built like one of these? <Link href="/contact">Get in touch.</Link>

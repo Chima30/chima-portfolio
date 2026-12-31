@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import CinemaShowcase from './CinemaShowcase';
 import { DEFAULT_ENTRIES, FILTERS } from '@/lib/dev-entries';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
@@ -12,10 +13,12 @@ function matchesFilter(entry, filter) {
 
 // Asymmetric desktop spans (12-column grid) so the Selected grid feels editorial, never templated.
 function tileSpanClass(entry, index, total) {
+  if (entry.playable) return 'sg-span-12 sg-xenon-tile';
   if (total === 1) return 'sg-span-12';
   if (entry.featured || index === 0) return 'sg-span-12';
   if (!entry.image && index === total - 1) return 'sg-span-12 sg-typo-tile';
-  const pattern = ['sg-span-7', 'sg-span-5', 'sg-span-5', 'sg-span-7', 'sg-span-6', 'sg-span-6'];
+  if (index === 5) return 'sg-span-8-center';
+  const pattern = ['sg-span-7', 'sg-span-5', 'sg-span-5', 'sg-span-7'];
   return pattern[(index - 1) % pattern.length];
 }
 
@@ -40,8 +43,9 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
   const timerRef = useRef(null);
 
   const visible = list.filter((e) => matchesFilter(e, filter));
-  const selectedIndex = visible.findIndex((e) => e.key === selectedKey);
-  const selected = selectedIndex >= 0 ? visible[selectedIndex] : null;
+  const detailEntries = visible.filter((e) => !e.playable);
+  const selectedIndex = detailEntries.findIndex((e) => e.key === selectedKey);
+  const selected = selectedIndex >= 0 ? detailEntries[selectedIndex] : null;
 
   // Dynamic, reconciling counts strip
   const counts = {
@@ -134,25 +138,14 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
   };
 
   const stepEntry = (delta) => {
-    if (!visible.length || selectedIndex < 0) return;
-    const nextIdx = (selectedIndex + delta + visible.length) % visible.length;
-    const nextEntry = visible[nextIdx];
+    if (!detailEntries.length || selectedIndex < 0) return;
+    const nextIdx = (selectedIndex + delta + detailEntries.length) % detailEntries.length;
+    const nextEntry = detailEntries[nextIdx];
     if (selected?.image && selected.image !== nextEntry.image) {
       setPrevImage(selected.image);
     }
     setSelectedKey(nextEntry.key);
     syncUrl(filter, nextEntry.key);
-  };
-
-  const jumpToXenon = (e) => {
-    e.stopPropagation();
-    const target = document.getElementById('cinema');
-    if (target) {
-      target.scrollIntoView({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-        block: 'start',
-      });
-    }
   };
 
   return (
@@ -183,6 +176,45 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
           const isSelected = selectedKey === entry.key;
           const spanCls = tileSpanClass(entry, idx, visible.length);
           const isWide = spanCls.includes('sg-span-12');
+
+          if (entry.playable) {
+            return (
+              <article
+                key={`${filter}-${entry.key}`}
+                id="cinema"
+                className={`sg-tile ${spanCls}`}
+                style={{ '--i': idx }}
+                aria-labelledby="cinema-h"
+              >
+                <div className="sg-xenon-player">
+                  <CinemaShowcase />
+                </div>
+                <div className="sg-cap">
+                  <h2 id="cinema-h" className="sg-title">{entry.title}</h2>
+                  <p className="sg-meta">
+                    <span>{entry.category || entry.summary}</span>
+                    <span aria-hidden="true"> · </span>
+                    <span className={`sg-status st-${entry.status.toLowerCase()}`}>{entry.status}</span>
+                  </p>
+                  <p className="meta cinema-credit sg-xenon-credit">
+                    <i>Sintel</i> (2010) by the Blender Foundation,{' '}
+                    <a href="https://durian.blender.org/" {...ext}>durian.blender.org</a>, licensed{' '}
+                    <a href="https://creativecommons.org/licenses/by/3.0/" {...ext}>CC BY 3.0</a>. Streamed from Mux.
+                  </p>
+                  {entry.links.length > 0 && (
+                    <p className="sg-xenon-links">
+                      {entry.links.map(([label, href]) => (
+                        <a key={label} href={href} {...ext}>
+                          {label} <span aria-hidden="true">↗</span>
+                        </a>
+                      ))}
+                    </p>
+                  )}
+                </div>
+              </article>
+            );
+          }
+
           return (
             <article
               key={`${filter}-${entry.key}`}
@@ -215,19 +247,10 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
                     </div>
                   )}
 
-                  {entry.playable && (
-                    <span className="sg-play" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                        <path d="M8 5v14l11-7z" />
-                      </svg>
-                      Play in page
-                    </span>
-                  )}
-
                   <div className="sg-hover" aria-hidden="true">
                     <p className="sg-hover-asks">{entry.asks}</p>
                     <span className="sg-hover-open">
-                      {isSelected ? 'Selected · Close ×' : (entry.playable ? 'Open details · Play below →' : 'Open →')}
+                      {isSelected ? 'Selected · Close ×' : 'Open →'}
                     </span>
                   </div>
                 </div>
@@ -258,7 +281,7 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
             <div className="sg-detail" key={`detail-${selected.key}`}>
               <div className="sg-d-bar">
                 <span className="sg-d-pos">
-                  {String(selectedIndex + 1).padStart(2, '0')} / {String(visible.length).padStart(2, '0')}
+                  {String(selectedIndex + 1).padStart(2, '0')} / {String(detailEntries.length).padStart(2, '0')}
                   <span aria-hidden="true"> · </span>
                   {selected.year}
                   <span aria-hidden="true"> · </span>
@@ -323,11 +346,6 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
                         {label} <span aria-hidden="true">↗</span>
                       </a>
                     ))}
-                    {selected.playable && (
-                      <button type="button" className="sg-d-play" onClick={jumpToXenon}>
-                        Play XENON in page ↓
-                      </button>
-                    )}
                   </div>
                 </div>
               </div>
