@@ -6,6 +6,14 @@ import { DEFAULT_ENTRIES, FILTERS } from '@/lib/dev-entries';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
+const SENTENCE_FILTERS = [
+  { id: 'All', label: 'everything' },
+  { id: 'Live', label: 'what is live' },
+  { id: 'Client', label: 'for a client' },
+  { id: 'Private', label: 'just for me' },
+  { id: 'Building', label: 'still building' },
+];
+
 function matchesFilter(entry, filter) {
   if (!filter || filter === 'All') return true;
   return entry.categories.includes(filter);
@@ -50,14 +58,15 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
   const selectedIndex = detailEntries.findIndex((e) => e.key === selectedKey);
   const selected = selectedIndex >= 0 ? detailEntries[selectedIndex] : null;
 
-  // Dynamic, reconciling counts strip
+  // Dynamic, reconciling counts
   const counts = {
-    All: `${list.length} built works`,
-    Live: `${list.filter((e) => e.categories.includes('Live')).length} live`,
-    Building: `${list.filter((e) => e.categories.includes('Building')).length} building`,
-    Client: `${list.filter((e) => e.categories.includes('Client')).length} client`,
-    Private: `${list.filter((e) => e.categories.includes('Private')).length} private`,
+    All: list.length,
+    Live: list.filter((e) => e.categories.includes('Live')).length,
+    Client: list.filter((e) => e.categories.includes('Client')).length,
+    Private: list.filter((e) => e.categories.includes('Private')).length,
+    Building: list.filter((e) => e.categories.includes('Building')).length,
   };
+  const activePhrase = (SENTENCE_FILTERS.find((f) => f.id === filter) || SENTENCE_FILTERS[0]).label;
 
   useEffect(() => {
     const el = gridRef.current;
@@ -153,23 +162,39 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
 
   return (
     <div className="sg-wrap">
-      <nav className="sg-counts" aria-label="Filter projects">
-        {FILTERS.map((f) => {
-          const isActive = f === filter;
-          const href = f === 'All' ? '/built' : `/built?filter=${encodeURIComponent(f)}`;
-          return (
-            <a
-              key={f}
-              href={href}
-              className={isActive ? 'sg-filter on' : 'sg-filter'}
-              aria-current={isActive ? 'true' : undefined}
-              onClick={(e) => handleFilter(e, f)}
-            >
-              <span className="sg-f-name">{counts[f]}</span>
-            </a>
-          );
-        })}
-      </nav>
+      <div className="sf-head">
+        <p className="sf-sentence" aria-live="polite">
+          Show me{' '}
+          <span className="sf-active-wrap" key={filter}>
+            <span className="sf-word-mask">
+              <em className="sf-active-word">{activePhrase}</em>
+            </span>
+            <svg className="sf-stroke" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M3 10.5 C 52 3.5, 118 12.5, 217 6.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
+          </span>{' '}
+          I built.
+        </p>
+
+        <nav className="sf-choices" aria-label="Filter projects">
+          {SENTENCE_FILTERS.map(({ id, label }) => {
+            const isActive = id === filter;
+            const href = id === 'All' ? '/built' : `/built?filter=${encodeURIComponent(id)}`;
+            return (
+              <a
+                key={id}
+                href={href}
+                className={isActive ? 'sf-choice on' : 'sf-choice'}
+                aria-current={isActive ? 'true' : undefined}
+                onClick={(e) => handleFilter(e, id)}
+              >
+                <span className="sf-c-word">{label}</span>
+                <sup className="sf-c-num">{counts[id]}</sup>
+              </a>
+            );
+          })}
+        </nav>
+      </div>
 
       <div
         ref={gridRef}
