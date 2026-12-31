@@ -18,13 +18,13 @@ export const metadata = {
 // Served from this site and preloaded, with size-matched fallbacks, so the text does not reflow when they arrive.
 // (From Google Fonts directly they arrived seconds later, mid-way through the headline animation.)
 const inter = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600'], display: 'swap', variable: '--font-inter' });
-const playfair = Playfair_Display({ subsets: ['latin'], weight: ['400', '500'], style: ['italic'], display: 'swap', variable: '--font-playfair' });
+const playfair = Playfair_Display({ subsets: ['latin'], weight: ['400', '500'], style: ['normal', 'italic'], display: 'swap', variable: '--font-playfair' });
 const nav = [['/', 'Art'], ['/development', 'Development'], ['/about', 'About'], ['/contact', 'Contact']];
 const X = 'https://x.com/therichworth';
 export default async function Root({ children }) {
   const s = await getSettings();
   return (<html lang="en" className={`${inter.variable} ${playfair.variable}`} suppressHydrationWarning><head>
-    <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement;d.dataset.theme=localStorage.getItem('theme')||'dark';d.classList.add('js');var r=matchMedia('(prefers-reduced-motion: reduce)').matches;d.style.setProperty('--hd',(sessionStorage.getItem('intro')||r)?'0s':'3.1s')}catch(e){}" }} />
+    <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement;d.dataset.theme=localStorage.getItem('theme')||'dark';d.classList.add('js')}catch(e){}" }} />
   </head><body><Backdrop /><Motion />
     <header className="top" id="top"><Link href="/" className="mark">chima</Link><Nav items={nav} />
       <div className="act"><ThemeToggle /><a className="cta" href={X} target="_blank" rel="noopener noreferrer">Get in touch</a></div></header>

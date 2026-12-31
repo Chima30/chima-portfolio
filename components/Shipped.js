@@ -5,6 +5,22 @@ import ShipVideo from './ShipVideo';
 // files in public/shipped) and a receipt underneath. To refresh a screenshot, capture the page at 1440x900, 2x.
 export const SHIPPED = [
   {
+    key: 'mandate',
+    wide: true,
+    name: 'MANDATE',
+    label: 'Mandate',
+    when: 'Dec 2026',
+    chain: 'Stellar',
+    host: 'mandate-payouts.vercel.app',
+    live: 'https://mandate-payouts.vercel.app',
+    code: 'https://github.com/Chima30/mandate',
+    tagline: 'Pre-committed payouts, smart contracts on Stellar.',
+    asks: 'Can a finance operator pay approved suppliers without being able to divert company funds?',
+    receipt: 'Soroban smart contracts on Stellar lock the supplier, cap, and expiry before payment day. Unapproved or altered addresses stop at the contract boundary.',
+    stat: ['Soroban', 'smart contracts enforcing supplier, cap and expiry on Stellar'],
+    tech: ['Next.js', 'Rust · Soroban', 'Stellar'],
+  },
+  {
     key: 'aloy',
     wide: true,
     name: 'ALOY PROJECTS',
@@ -14,10 +30,10 @@ export const SHIPPED = [
     host: 'aloyprojects.com',
     live: 'https://aloyprojects.com/',
     links: [['Live', 'https://aloyprojects.com/']],
-    tagline: 'Editorial showcase outside. Private studio CMS inside.',
-    asks: 'Can an interior architecture studio publish new spaces, galleries and site copy without ever touching code?',
-    receipt: 'Built for a real client on Cloudflare Workers, D1 and KV: an email-allowlisted Owner Studio with OTP login, draft previews, media library, consultation booking and JSON backups.',
-    stat: ['0', 'code edits or redeploys needed for the studio to publish new projects live'],
+    tagline: 'Editorial website with a private studio.',
+    asks: 'Can an interior architecture studio manage its own portfolio, galleries and site copy from a private studio?',
+    receipt: 'Built for a client on Cloudflare Workers, D1 and KV: an email-allowlisted Owner Studio with OTP login, draft previews, media library, consultation booking and JSON backups.',
+    stat: ['Private', 'Owner Studio CMS on Cloudflare Workers, D1 and KV'],
     tech: ['Next.js', 'Cloudflare Workers', 'D1 · KV', 'Framer Motion', 'Tailwind CSS'],
   },
   {

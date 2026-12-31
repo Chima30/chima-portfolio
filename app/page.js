@@ -3,7 +3,6 @@ import Headline from '@/components/Headline';
 import Featured from '@/components/Featured';
 import Marquee from '@/components/Marquee';
 import Folders from '@/components/Folders';
-import Intro from '@/components/Intro';
 import { published, imgUrl, getSettings } from '@/lib/supabase';
 export const dynamic = 'force-dynamic';
 export default async function Home() {
@@ -14,7 +13,6 @@ export default async function Home() {
   const hero = all.find((a) => a.hero);
   if (hero) spot = [hero, ...spot.filter((a) => a.id !== hero.id)];
   return (<>
-    <Intro />
     <section className="hero">
       <span className="badge" style={{ '--d': '0s' }}>{s.role}</span>
       <h1><Headline text={s.headline} /></h1>
