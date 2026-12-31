@@ -5,6 +5,22 @@ import ShipVideo from './ShipVideo';
 // files in public/shipped) and a receipt underneath. To refresh a screenshot, capture the page at 1440x900, 2x.
 export const SHIPPED = [
   {
+    key: 'aloy',
+    wide: true,
+    name: 'ALOY PROJECTS',
+    label: 'Aloy Projects',
+    when: 'Dec 2026',
+    chain: 'Client · Web',
+    host: 'aloyprojects.com',
+    live: 'https://aloyprojects.com/',
+    links: [['Live', 'https://aloyprojects.com/']],
+    tagline: 'Editorial showcase outside. Private studio CMS inside.',
+    asks: 'Can an interior architecture studio publish new spaces, galleries and site copy without ever touching code?',
+    receipt: 'Built for a real client on Cloudflare Workers, D1 and KV: an email-allowlisted Owner Studio with OTP login, draft previews, media library, consultation booking and JSON backups.',
+    stat: ['0', 'code edits or redeploys needed for the studio to publish new projects live'],
+    tech: ['Next.js', 'Cloudflare Workers', 'D1 · KV', 'Framer Motion', 'Tailwind CSS'],
+  },
+  {
     key: 'verac',
     wide: true,
     name: 'VERAC',
