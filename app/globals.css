@@ -305,7 +305,7 @@ input,textarea,select{background:var(--field);color:var(--fg);border:1px solid v
 .sg-tile:hover .sg-title,.sg-tile.sel .sg-title{font-family:var(--serif);font-style:italic;color:var(--acc)}
 .sg-meta{margin:0;font-size:.86rem;color:var(--dim)}
 .sg-status.st-live{color:var(--acc)}
-.sg-status.st-submitted{color:var(--st-sub)}
+.sg-status.st-submitted,.sg-status.st-private{color:var(--st-sub)}
 .sg-status.st-building{color:var(--dim)}
 
 /* expanding detail panel under the grid */
@@ -331,7 +331,8 @@ input,textarea,select{background:var(--field);color:var(--fg);border:1px solid v
 
 .sg-d-body{min-width:0}
 .sg-d-title{margin:0 0 .2rem;font:400 clamp(1.5rem,2.6vw,2rem)/1.12 var(--serif);color:var(--fg)}
-.sg-d-cat{margin:0 0 .9rem;font-size:.9rem;color:var(--dim)}
+.sg-d-cat{margin:0 0 .75rem;font-size:.9rem;color:var(--dim)}
+.sg-d-desc{margin:0 0 .85rem;font-size:.92rem;line-height:1.5;color:var(--soft)}
 .sg-dl{margin:0;border-top:1px solid var(--line)}
 .sg-dl>div{padding:.65rem 0;border-bottom:1px solid var(--line)}
 .sg-dl dt{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:.2rem}

@@ -17,9 +17,12 @@ function tileSpanClass(entry, index, total) {
   if (total === 1) return 'sg-span-12';
   if (entry.featured || index === 0) return 'sg-span-12';
   if (!entry.image && index === total - 1) return 'sg-span-12 sg-typo-tile';
-  if (index === 5) return 'sg-span-8-center';
   const pattern = ['sg-span-7', 'sg-span-5', 'sg-span-5', 'sg-span-7'];
   return pattern[(index - 1) % pattern.length];
+}
+
+function statusClass(status) {
+  return `st-${(status || 'live').toLowerCase().split(',')[0].trim()}`;
 }
 
 export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter = 'All', initialEntry = '' }) {
@@ -53,6 +56,7 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
     Live: `${list.filter((e) => e.categories.includes('Live')).length} live`,
     Building: `${list.filter((e) => e.categories.includes('Building')).length} building`,
     Client: `${list.filter((e) => e.categories.includes('Client')).length} client`,
+    Private: `${list.filter((e) => e.categories.includes('Private')).length} private`,
   };
 
   useEffect(() => {
@@ -193,7 +197,7 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
                   <p className="sg-meta">
                     <span>{entry.category || entry.summary}</span>
                     <span aria-hidden="true"> · </span>
-                    <span className={`sg-status st-${entry.status.toLowerCase()}`}>{entry.status}</span>
+                    <span className={`sg-status ${statusClass(entry.status)}`}>{entry.status}</span>
                   </p>
                   <p className="meta cinema-credit sg-xenon-credit">
                     <i>Sintel</i> (2010) by the Blender Foundation,{' '}
@@ -259,7 +263,7 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
                   <p className="sg-meta">
                     <span>{entry.category || entry.summary}</span>
                     <span aria-hidden="true"> · </span>
-                    <span className={`sg-status st-${entry.status.toLowerCase()}`}>{entry.status}</span>
+                    <span className={`sg-status ${statusClass(entry.status)}`}>{entry.status}</span>
                   </p>
                 </div>
               </button>
@@ -284,7 +288,7 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
                   <span aria-hidden="true"> · </span>
                   {selected.year}
                   <span aria-hidden="true"> · </span>
-                  <span className={`sg-status st-${selected.status.toLowerCase()}`}>{selected.status}</span>
+                  <span className={`sg-status ${statusClass(selected.status)}`}>{selected.status}</span>
                 </span>
                 <div className="sg-d-nav">
                   <button type="button" onClick={() => stepEntry(-1)} aria-label="Previous project">← Prev</button>
@@ -329,6 +333,7 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
                 <div className="sg-d-body">
                   <h3 className="sg-d-title">{selected.title}</h3>
                   <p className="sg-d-cat">{selected.category || selected.summary}</p>
+                  {selected.description && <p className="sg-d-desc">{selected.description}</p>}
                   <dl className="sg-dl">
                     <div>
                       <dt>Asks</dt>
