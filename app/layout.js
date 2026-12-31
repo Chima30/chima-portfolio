@@ -17,7 +17,7 @@ export const metadata = {
 };
 // Served from this site and preloaded, with size-matched fallbacks, so the text does not reflow when they arrive.
 // (From Google Fonts directly they arrived seconds later, mid-way through the headline animation.)
-const inter = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600'], display: 'swap', variable: '--font-inter' });
+const inter = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], display: 'swap', variable: '--font-inter' });
 const playfair = Playfair_Display({ subsets: ['latin'], weight: ['400', '500'], style: ['normal', 'italic'], display: 'swap', variable: '--font-playfair' });
 const nav = [['/', 'Art'], ['/built', 'Built'], ['/about', 'About'], ['/contact', 'Contact']];
 const X = 'https://x.com/therichworth';
@@ -30,17 +30,6 @@ export default async function Root({ children }) {
       <div className="act"><ThemeToggle /><a className="cta" href={X} target="_blank" rel="noopener noreferrer">Get in touch</a></div></header>
     <main>{children}</main>
     <footer className="foot">
-      <div className="cta-block" data-reveal>
-        <div className="cta-left"><span className="badge">Contact</span>
-          <div className="seal-w" aria-hidden="true">
-            <span className="seal"><svg viewBox="0 0 120 120"><defs><path id="sealpath" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" /></defs>
-              <text fontSize="11" fill="currentColor"><textPath href="#sealpath" textLength="283" lengthAdjust="spacing">art • illustration • stories • colour • </textPath></text></svg></span>
-            <i>c</i></div></div>
-        <div className="cta-right"><p className="cta-lead">Let's start</p>
-          <h2>Work <em>together</em></h2>
-          <p className="cta-p">{s.contact_text}</p>
-          <a className="cta-link" href={X} target="_blank" rel="noopener noreferrer">Get in touch <span className="circ">→</span></a></div>
-      </div>
       <Footer s={s} nav={nav} x={X} />
     </footer></body></html>);
 }
