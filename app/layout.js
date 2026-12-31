@@ -19,7 +19,7 @@ export const metadata = {
 // (From Google Fonts directly they arrived seconds later, mid-way through the headline animation.)
 const inter = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600'], display: 'swap', variable: '--font-inter' });
 const playfair = Playfair_Display({ subsets: ['latin'], weight: ['400', '500'], style: ['normal', 'italic'], display: 'swap', variable: '--font-playfair' });
-const nav = [['/', 'Art'], ['/development', 'Development'], ['/about', 'About'], ['/contact', 'Contact']];
+const nav = [['/', 'Art'], ['/built', 'Built'], ['/about', 'About'], ['/contact', 'Contact']];
 const X = 'https://x.com/therichworth';
 export default async function Root({ children }) {
   const s = await getSettings();

@@ -1,7 +1,7 @@
 'use client';
 // The real XENON skin (built from github.com/Chima30/Xenon into vendor/xenon by scripts/sync-xenon.mjs) on the
 // official Video.js v10 player. VideoPlayer and MuxVideo come from Video.js itself; CinemaSkin is XENON.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMedia } from '@videojs/react';
 import { VideoPlayer, usePlayer } from '@videojs/react/video';
 import { MuxVideo } from '@videojs/react/media/mux-video';
@@ -35,8 +35,28 @@ function Cinema() {
   const media = useMedia();
   const duration = usePlayer((s) => s.duration);
   const scenes = useMemo(() => sectionsOf(duration), [duration]);
+  const wrapRef = useRef(null);
   // The Time Tether: a jump remembers where you were, so one press brings you back.
   const [anchor, setAnchor] = useState(null);
+
+  // Ensure pressing K toggles play/pause even when the pause/play button itself holds focus.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || !media) return;
+    const onKey = (e) => {
+      if ((e.key !== 'k' && e.key !== 'K') || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (!t || t.closest?.('input,textarea,select,[contenteditable="true"],dialog')) return;
+      if (t.closest?.('button')) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (media.paused) void media.play();
+        else media.pause();
+      }
+    };
+    el.addEventListener('keydown', onKey, true);
+    return () => el.removeEventListener('keydown', onKey, true);
+  }, [media]);
 
   const jumpTo = (time) => {
     const from = media?.currentTime ?? 0;
@@ -50,18 +70,20 @@ function Cinema() {
   };
 
   return (
-    <CinemaSkin
-      title="Sintel"
-      subtitle="Blender Foundation · 2010"
-      palette={PORTFOLIO}
-      thumbnailAt={still}
-      scenes={scenes}
-      onJump={jumpTo}
-      returnAnchor={anchor ? { time: anchor.time, onReturn: returnToAnchor } : null}
-      markers={anchor ? [{ time: anchor.time, kind: 'anchor', label: 'Where you were' }] : []}
-    >
-      <MuxVideo source={{ playbackId: SINTEL }} playsInline preload="metadata" crossOrigin="anonymous" poster={still(222, 1280)} />
-    </CinemaSkin>
+    <div ref={wrapRef}>
+      <CinemaSkin
+        title="Sintel"
+        subtitle="Blender Foundation · 2010"
+        palette={PORTFOLIO}
+        thumbnailAt={still}
+        scenes={scenes}
+        onJump={jumpTo}
+        returnAnchor={anchor ? { time: anchor.time, onReturn: returnToAnchor } : null}
+        markers={anchor ? [{ time: anchor.time, kind: 'anchor', label: 'Where you were' }] : []}
+      >
+        <MuxVideo source={{ playbackId: SINTEL }} playsInline preload="metadata" crossOrigin="anonymous" poster={still(222, 1280)} />
+      </CinemaSkin>
+    </div>
   );
 }
 

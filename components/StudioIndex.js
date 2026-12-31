@@ -10,39 +10,63 @@ function matchesFilter(entry, filter) {
   return entry.categories.includes(filter);
 }
 
-export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter = 'All' }) {
+// Asymmetric desktop spans (12-column grid) so the Selected grid feels editorial, never templated.
+function tileSpanClass(entry, index, total) {
+  if (total === 1) return 'sg-span-12';
+  if (entry.featured || index === 0) return 'sg-span-12';
+  if (!entry.image && index === total - 1) return 'sg-span-12 sg-typo-tile';
+  const pattern = ['sg-span-7', 'sg-span-5', 'sg-span-5', 'sg-span-7', 'sg-span-6', 'sg-span-6'];
+  return pattern[(index - 1) % pattern.length];
+}
+
+export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter = 'All', initialEntry = '' }) {
   const list = entries && entries.length ? entries : DEFAULT_ENTRIES;
   const validInitial = FILTERS.includes(initialFilter) ? initialFilter : 'All';
+
   const [filter, setFilter] = useState(validInitial);
-  const [phase, setPhase] = useState('in'); // 'in' | 'out'
-  const [activeKey, setActiveKey] = useState(() => {
-    const first = list.find((e) => matchesFilter(e, validInitial));
-    return first ? first.key : list[0].key;
+  const [phase, setPhase] = useState('in');
+  const [selectedKey, setSelectedKey] = useState(() => {
+    if (!initialEntry) return null;
+    const match = list.find(
+      (e) => e.key.toLowerCase() === initialEntry.toLowerCase() || e.title.toLowerCase() === initialEntry.toLowerCase()
+    );
+    return match ? match.key : null;
   });
   const [prevImage, setPrevImage] = useState(null);
-  const [mobileOpenKey, setMobileOpenKey] = useState(null);
   const [inView, setInView] = useState(false);
-  const listRef = useRef(null);
+
+  const gridRef = useRef(null);
+  const detailRef = useRef(null);
   const timerRef = useRef(null);
 
   const visible = list.filter((e) => matchesFilter(e, filter));
-  const selected = visible.find((e) => e.key === activeKey) || visible[0] || list[0];
+  const selectedIndex = visible.findIndex((e) => e.key === selectedKey);
+  const selected = selectedIndex >= 0 ? visible[selectedIndex] : null;
+
+  // Dynamic, reconciling counts strip
+  const counts = {
+    All: `${list.length} built works`,
+    Live: `${list.filter((e) => e.categories.includes('Live')).length} live`,
+    Submitted: `${list.filter((e) => e.categories.includes('Submitted')).length} submitted`,
+    Building: `${list.filter((e) => e.categories.includes('Building')).length} building`,
+    Client: `${list.filter((e) => e.categories.includes('Client')).length} client`,
+  };
 
   useEffect(() => {
-    const el = listRef.current;
+    const el = gridRef.current;
     if (!el) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setInView(true);
       return;
     }
     const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
+      (obs) => {
+        if (obs.some((o) => o.isIntersecting)) {
           setInView(true);
           io.disconnect();
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.04 }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -50,12 +74,14 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
 
   useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
-  const selectEntry = (entry) => {
-    if (entry.key === selected.key) return;
-    if (selected.image && selected.image !== entry.image) {
-      setPrevImage(selected.image);
-    }
-    setActiveKey(entry.key);
+  const syncUrl = (nextFilter, nextEntryKey) => {
+    try {
+      const params = new URLSearchParams();
+      if (nextFilter && nextFilter !== 'All') params.set('filter', nextFilter);
+      if (nextEntryKey) params.set('entry', nextEntryKey);
+      const q = params.toString();
+      window.history.replaceState(null, '', q ? `/built?${q}` : '/built');
+    } catch (_) {}
   };
 
   const handleFilter = (e, next) => {
@@ -64,17 +90,11 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const apply = () => {
       setFilter(next);
-      const nextList = list.filter((item) => matchesFilter(item, next));
-      if (nextList.length && !nextList.some((item) => item.key === activeKey)) {
-        if (selected.image) setPrevImage(selected.image);
-        setActiveKey(nextList[0].key);
-      }
-      setMobileOpenKey(null);
+      const nextVisible = list.filter((item) => matchesFilter(item, next));
+      const keepKey = nextVisible.some((item) => item.key === selectedKey) ? selectedKey : null;
+      setSelectedKey(keepKey);
       setPhase('in');
-      try {
-        const url = next === 'All' ? '/development' : `/development?filter=${encodeURIComponent(next)}`;
-        window.history.replaceState(null, '', url);
-      } catch (_) {}
+      syncUrl(next, keepKey);
     };
     if (reduced) {
       apply();
@@ -85,166 +105,235 @@ export default function StudioIndex({ entries = DEFAULT_ENTRIES, initialFilter =
     timerRef.current = setTimeout(apply, 150);
   };
 
-  const toggleMobile = (entry) => {
-    selectEntry(entry);
-    setMobileOpenKey((cur) => (cur === entry.key ? null : entry.key));
+  const handleSelect = (entry) => {
+    if (selectedKey === entry.key) {
+      setSelectedKey(null);
+      syncUrl(filter, null);
+      return;
+    }
+    if (selected?.image && selected.image !== entry.image) {
+      setPrevImage(selected.image);
+    }
+    setSelectedKey(entry.key);
+    syncUrl(filter, entry.key);
+
+    if (entry.playable) {
+      // Allow the detail panel to open, or scroll to player if user clicked play affordance directly
+    }
+    requestAnimationFrame(() => {
+      const panel = detailRef.current;
+      if (!panel) return;
+      const rect = panel.getBoundingClientRect();
+      if (rect.top > window.innerHeight - 140 || rect.bottom > window.innerHeight) {
+        panel.scrollIntoView({
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          block: 'nearest',
+        });
+      }
+    });
+  };
+
+  const stepEntry = (delta) => {
+    if (!visible.length || selectedIndex < 0) return;
+    const nextIdx = (selectedIndex + delta + visible.length) % visible.length;
+    const nextEntry = visible[nextIdx];
+    if (selected?.image && selected.image !== nextEntry.image) {
+      setPrevImage(selected.image);
+    }
+    setSelectedKey(nextEntry.key);
+    syncUrl(filter, nextEntry.key);
+  };
+
+  const jumpToXenon = (e) => {
+    e.stopPropagation();
+    const target = document.getElementById('cinema');
+    if (target) {
+      target.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }
   };
 
   return (
-    <div className="si-wrap">
-      <nav className="si-filters" aria-label="Filter projects">
+    <div className="sg-wrap">
+      <nav className="sg-counts" aria-label="Filter projects">
         {FILTERS.map((f) => {
           const isActive = f === filter;
-          const href = f === 'All' ? '/development' : `/development?filter=${encodeURIComponent(f)}`;
+          const href = f === 'All' ? '/built' : `/built?filter=${encodeURIComponent(f)}`;
           return (
             <a
               key={f}
               href={href}
-              className={isActive ? 'si-f on' : 'si-f'}
+              className={isActive ? 'sg-filter on' : 'sg-filter'}
               aria-current={isActive ? 'true' : undefined}
               onClick={(e) => handleFilter(e, f)}
             >
-              {f}
+              <span className="sg-f-name">{counts[f]}</span>
             </a>
           );
         })}
       </nav>
 
-      <div className="si-layout">
-        <div className="si-table-wrap" ref={listRef}>
-          <div className="si-head" aria-hidden="true">
-            <span>Year</span>
-            <span>Project</span>
-            <span>What it is</span>
-            <span className="si-h-stat">Status</span>
-          </div>
-
-          <ul className={`si-list ${inView ? 'in' : ''} ${phase === 'out' ? 'out' : ''}`}>
-            {visible.map((entry, idx) => {
-              const isSelected = selected && selected.key === entry.key;
-              const isMobileOpen = mobileOpenKey === entry.key;
-              return (
-                <li
-                  key={`${filter}-${entry.key}`}
-                  className={`si-row ${isSelected ? 'sel' : ''} ${isMobileOpen ? 'open' : ''}`}
-                  style={{ '--i': idx }}
-                  onMouseEnter={() => selectEntry(entry)}
-                >
-                  <button
-                    type="button"
-                    className="si-btn"
-                    aria-expanded={isMobileOpen}
-                    aria-controls={`si-mob-${entry.key}`}
-                    onFocus={() => selectEntry(entry)}
-                    onClick={() => toggleMobile(entry)}
-                  >
-                    <span className="si-yr">{entry.year}</span>
-                    <span className="si-title">{entry.title}</span>
-                    <span className="si-what">{entry.summary}</span>
-                    <span className={`si-stat st-${entry.status.toLowerCase()}`}>{entry.status}</span>
-                  </button>
-
-                  {/* Mobile inline accordion preview (height-animated via grid-template-rows, never a jump) */}
-                  <div id={`si-mob-${entry.key}`} className="si-mob" aria-hidden={!isMobileOpen}>
-                    <div className="si-mob-in">
-                      {entry.image && (
-                        <div className="si-mob-shot">
-                          <Image
-                            src={entry.image}
-                            alt={`${entry.title} preview`}
-                            width={1440}
-                            height={900}
-                            sizes="(max-width: 900px) 100vw, 1px"
-                          />
-                        </div>
-                      )}
-                      <dl className="si-dl">
-                        <div>
-                          <dt>Asks</dt>
-                          <dd>{entry.asks}</dd>
-                        </div>
-                        <div>
-                          <dt>Receipt</dt>
-                          <dd>{entry.receipt}</dd>
-                        </div>
-                      </dl>
-                      {entry.links.length > 0 && (
-                        <p className="si-links">
-                          {entry.links.map(([label, href]) => (
-                            <a key={label} href={href} {...ext}>
-                              {label} <span aria-hidden="true">↗</span>
-                            </a>
-                          ))}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        {/* Desktop sticky preview pane */}
-        <aside className="si-preview" aria-live="polite" aria-label="Selected project preview">
-          {selected && (
-            <div className="si-pv-card">
-              {selected.image ? (
-                <div className="si-pv-media">
-                  {prevImage && prevImage !== selected.image && (
+      <div
+        ref={gridRef}
+        className={`sg-grid ${inView ? 'in' : ''} ${phase === 'out' ? 'out' : ''}`}
+      >
+        {visible.map((entry, idx) => {
+          const isSelected = selectedKey === entry.key;
+          const spanCls = tileSpanClass(entry, idx, visible.length);
+          const isWide = spanCls.includes('sg-span-12');
+          return (
+            <article
+              key={`${filter}-${entry.key}`}
+              className={`sg-tile ${spanCls} ${isSelected ? 'sel' : ''}`}
+              style={{ '--i': idx }}
+            >
+              <button
+                type="button"
+                className="sg-tile-btn"
+                aria-pressed={isSelected}
+                aria-controls="sg-detail-panel"
+                onClick={() => handleSelect(entry)}
+              >
+                <div className={`sg-frame ${entry.image ? '' : 'sg-frame-typo'} ${isWide && entry.image ? 'sg-frame-wide' : ''}`}>
+                  {entry.image ? (
                     <Image
-                      src={prevImage}
-                      alt=""
-                      aria-hidden="true"
+                      src={entry.image}
+                      alt={`${entry.title} preview`}
                       width={1440}
                       height={900}
-                      sizes="(max-width: 900px) 1px, 460px"
-                      className="si-pv-prev"
+                      sizes={isWide ? '(max-width: 820px) 100vw, 1080px' : '(max-width: 820px) 100vw, 620px'}
+                      className="sg-img"
+                      priority={idx === 0}
                     />
+                  ) : (
+                    <div className="sg-typo-inner">
+                      <span className="sg-typo-year">{entry.year}</span>
+                      <span className="sg-typo-word">{entry.title}</span>
+                      <span className="sg-typo-sub">{entry.summary}</span>
+                    </div>
                   )}
-                  <Image
-                    key={selected.key}
-                    src={selected.image}
-                    alt={`${selected.title} screenshot`}
-                    width={1440}
-                    height={900}
-                    sizes="(max-width: 900px) 1px, 460px"
-                    className="si-pv-img"
-                    priority={selected.key === 'mandate'}
-                  />
-                </div>
-              ) : null}
 
-              <div className="si-pv-body" key={`body-${selected.key}`}>
-                <div className="si-pv-meta">
-                  <span>{selected.year}</span>
-                  <span className={`si-stat st-${selected.status.toLowerCase()}`}>{selected.status}</span>
+                  {entry.playable && (
+                    <span className="sg-play" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                      Play in page
+                    </span>
+                  )}
+
+                  <div className="sg-hover" aria-hidden="true">
+                    <p className="sg-hover-asks">{entry.asks}</p>
+                    <span className="sg-hover-open">
+                      {isSelected ? 'Selected · Close ×' : (entry.playable ? 'Open details · Play below →' : 'Open →')}
+                    </span>
+                  </div>
                 </div>
-                <h2 className="si-pv-title">{selected.title}</h2>
-                <p className="si-pv-sum">{selected.summary}</p>
-                <dl className="si-dl">
-                  <div>
-                    <dt>Asks</dt>
-                    <dd>{selected.asks}</dd>
+
+                <div className="sg-cap">
+                  <h2 className="sg-title">{entry.title}</h2>
+                  <p className="sg-meta">
+                    <span>{entry.category || entry.summary}</span>
+                    <span aria-hidden="true"> · </span>
+                    <span className={`sg-status st-${entry.status.toLowerCase()}`}>{entry.status}</span>
+                  </p>
+                </div>
+              </button>
+            </article>
+          );
+        })}
+      </div>
+
+      {/* Deliberate expanding detail panel under the grid — height animated, fits cleanly in short viewports */}
+      <div
+        id="sg-detail-panel"
+        ref={detailRef}
+        className={`sg-detail-shell ${selected ? 'open' : ''}`}
+        aria-live="polite"
+      >
+        <div className="sg-detail-inner">
+          {selected && (
+            <div className="sg-detail" key={`detail-${selected.key}`}>
+              <div className="sg-d-bar">
+                <span className="sg-d-pos">
+                  {String(selectedIndex + 1).padStart(2, '0')} / {String(visible.length).padStart(2, '0')}
+                  <span aria-hidden="true"> · </span>
+                  {selected.year}
+                  <span aria-hidden="true"> · </span>
+                  <span className={`sg-status st-${selected.status.toLowerCase()}`}>{selected.status}</span>
+                </span>
+                <div className="sg-d-nav">
+                  <button type="button" onClick={() => stepEntry(-1)} aria-label="Previous project">← Prev</button>
+                  <button type="button" onClick={() => stepEntry(1)} aria-label="Next project">Next →</button>
+                  <button
+                    type="button"
+                    className="sg-d-close"
+                    onClick={() => { setSelectedKey(null); syncUrl(filter, null); }}
+                    aria-label="Close detail panel"
+                  >
+                    Close ×
+                  </button>
+                </div>
+              </div>
+
+              <div className={`sg-d-grid ${selected.image ? '' : 'sg-d-textonly'}`}>
+                {selected.image && (
+                  <div className="sg-d-media">
+                    {prevImage && prevImage !== selected.image && (
+                      <Image
+                        src={prevImage}
+                        alt=""
+                        aria-hidden="true"
+                        width={1440}
+                        height={900}
+                        sizes="(max-width: 820px) 100vw, 480px"
+                        className="sg-d-prev"
+                      />
+                    )}
+                    <Image
+                      key={selected.key}
+                      src={selected.image}
+                      alt={`${selected.title} screenshot`}
+                      width={1440}
+                      height={900}
+                      sizes="(max-width: 820px) 100vw, 480px"
+                      className="sg-d-img"
+                    />
                   </div>
-                  <div>
-                    <dt>Receipt</dt>
-                    <dd>{selected.receipt}</dd>
-                  </div>
-                </dl>
-                {selected.links.length > 0 && (
-                  <p className="si-links">
+                )}
+
+                <div className="sg-d-body">
+                  <h3 className="sg-d-title">{selected.title}</h3>
+                  <p className="sg-d-cat">{selected.category || selected.summary}</p>
+                  <dl className="sg-dl">
+                    <div>
+                      <dt>Asks</dt>
+                      <dd>{selected.asks}</dd>
+                    </div>
+                    <div>
+                      <dt>Receipt</dt>
+                      <dd>{selected.receipt}</dd>
+                    </div>
+                  </dl>
+                  <div className="sg-d-links">
                     {selected.links.map(([label, href]) => (
                       <a key={label} href={href} {...ext}>
                         {label} <span aria-hidden="true">↗</span>
                       </a>
                     ))}
-                  </p>
-                )}
+                    {selected.playable && (
+                      <button type="button" className="sg-d-play" onClick={jumpToXenon}>
+                        Play XENON in page ↓
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
           )}
-        </aside>
+        </div>
       </div>
     </div>
   );

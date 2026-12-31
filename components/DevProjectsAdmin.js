@@ -106,12 +106,12 @@ export default function DevProjectsAdmin() {
 
   return (
     <details className="drop">
-      <summary>Development entries ({items.length ? `${items.length} in database · ${pub} published` : 'using built-in 8 entries'})</summary>
+      <summary>Built entries ({items.length ? `${items.length} in database · ${pub} published` : 'using built-in 8 entries'})</summary>
       <p className="meta">
-        Manage the catalogue on /development without redeploying. When the database has published entries, /development renders them in order; otherwise it shows the built-in 8 entries.
+        Manage the catalogue on /built without redeploying. When the database has published entries, /built renders them in order; otherwise it shows the built-in 8 entries.
       </p>
       <p>
-        <button type="button" onClick={addNew} disabled={busy}>+ Add development entry</button>
+        <button type="button" onClick={addNew} disabled={busy}>+ Add built entry</button>
         {items.length === 0 && (
           <button type="button" onClick={seedDefaults} disabled={busy}>Import current 8 entries</button>
         )}

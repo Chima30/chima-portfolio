@@ -17,7 +17,7 @@ export default async function Home() {
       <span className="badge" style={{ '--d': '0s' }}>{s.role}</span>
       <h1><Headline text={s.headline} /></h1>
       <p className="sub" style={{ '--d': '.75s' }}>{s.intro}</p>
-      <p className="heroact" style={{ '--d': '.95s' }}><a className="btn" href="#work">Explore the artwork</a><Link className="sec" href="/development">Development work</Link></p>
+      <p className="heroact" style={{ '--d': '.95s' }}><a className="btn" href="#work">Explore the artwork</a><Link className="sec" href="/built">Built work</Link></p>
     </section>
     {all.length === 0 && <p className="empty" style={{ textAlign: 'center' }}>No artwork published yet. Add some in /admin.</p>}
     {spot.length > 0 && <Featured items={spot} />}

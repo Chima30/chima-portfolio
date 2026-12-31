@@ -27,7 +27,7 @@ export default function Footer({ s, nav, x }) {
         <div className="fb-col">
           <h4>Shipped</h4>
           {SHIPPED.map((p) => <Out key={p.key} href={p.href || p.live}>{p.label || p.name.charAt(0) + p.name.slice(1).toLowerCase()}</Out>)}
-          <Link href="/development#cinema">XENON player</Link>
+          <Link href="/built#cinema">XENON player</Link>
         </div>
         <div className="fb-col">
           <h4>Elsewhere</h4>
